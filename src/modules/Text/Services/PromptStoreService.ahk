@@ -176,15 +176,21 @@ class PromptStoreService {
         if (path != oldPath && FileExist(path))
             path := this._UniquePath(dir, ttl)
 
+        tmp := path . ".swtmp"
         try {
+            if FileExist(tmp)
+                FileDelete(tmp)
             ; UTF-8-RAW = 不写 BOM：md 文件保持干净，与仓库里 .gitattributes 的
             ; 「*.md 用 LF 无 BOM」一致（用户拿这些文件去做 git 备份时不会满屏 diff）。
-            f := FileOpen(path, "w", "UTF-8-RAW")
+            ; 同目录临时文件写完整再 FileMove 覆盖：与笔记写盘一致，避免直接截断原文件。
+            f := FileOpen(tmp, "w", "UTF-8-RAW")
             if !IsObject(f)
                 throw Error("无法写入：" . path)
             f.Write(this.NormalizeNewline(text))
             f.Close()
+            FileMove(tmp, path, true)
         } catch as e {
+            try FileDelete(tmp)
             return {ok: false, reason: "write-failed", error: e.Message}
         }
 

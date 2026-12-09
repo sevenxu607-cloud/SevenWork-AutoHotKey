@@ -68,24 +68,6 @@ class WindowProbe {
             , r: (rect.x + rect.w) - vr, b: (rect.y + rect.h) - vb}
     }
 
-    ; 矩形中心点所在的显示器工作区；找不到就回落到主屏。
-    ; 返回 {x, y, w, h}，与 RectMath 的 WorkArea 约定一致。
-    static WorkAreaFor(rect) {
-        if !this._ValidRect(rect)
-            return ""
-        cx := rect.x + rect.w // 2
-        cy := rect.y + rect.h // 2
-        monIdx := 1
-        loop MonitorGetCount() {
-            MonitorGet(A_Index, &mL, &mT, &mR, &mB)
-            if (cx >= mL && cx < mR && cy >= mT && cy < mB) {
-                monIdx := A_Index
-                break
-            }
-        }
-        return this.PrimaryWorkArea(monIdx)
-    }
-
     ; 指定显示器的工作区（缺省主屏）。
     static PrimaryWorkArea(monIdx := 0) {
         if !monIdx
@@ -93,32 +75,5 @@ class WindowProbe {
         MonitorGetWorkArea(monIdx, &wkLeft, &wkTop, &wkRight, &wkBottom)
         return {x: wkLeft, y: wkTop
             , w: wkRight - wkLeft, h: wkBottom - wkTop}
-    }
-
-    ; 矩形是否与某个显示器工作区相交。
-    ; 最小化窗口的坐标是 -32000 一类的停放位（会按 DPI 缩放成 -21333 等），
-    ; 而它的 WS_VISIBLE 仍为真，只靠可见性判断拦不住。
-    static IsUsableRect(x, y, w, h) {
-        ; 数值守卫：State 里未初始化的记忆值是空字符串，
-        ; 而 AHK v2 的 <= 遇到空字符串会抛「Expected a Number」
-        if !(IsNumber(x) && IsNumber(y) && IsNumber(w) && IsNumber(h))
-            return false
-        if (w <= 0 || h <= 0)
-            return false
-        loop MonitorGetCount() {
-            MonitorGetWorkArea(A_Index, &wkLeft, &wkTop, &wkRight, &wkBottom)
-            if (x < wkRight && y < wkBottom && x + w > wkLeft && y + h > wkTop)
-                return true
-        }
-        return false
-    }
-
-    static _ValidRect(rect) {
-        return IsObject(rect)
-            && rect.HasProp("x") && rect.HasProp("y")
-            && rect.HasProp("w") && rect.HasProp("h")
-            && IsNumber(rect.x) && IsNumber(rect.y)
-            && IsNumber(rect.w) && IsNumber(rect.h)
-            && rect.w > 0 && rect.h > 0
     }
 }

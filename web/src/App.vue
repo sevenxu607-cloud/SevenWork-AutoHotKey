@@ -306,10 +306,8 @@ onMounted(async () => {
       <nav>
         <a class="nav" :class="{ on: view === 'self' }" @click="view = 'self'">底座自检</a>
         <a class="nav" :class="{ on: view === 'note' }" @click="view = 'note'">笔记</a>
-        <a class="nav off">提示词</a>
-        <a class="nav off">文件夹</a>
       </nav>
-      <div class="foot">v0.2 · S2a 编辑器</div>
+      <div class="foot">SevenWork · Web</div>
     </aside>
 
     <main v-if="view === 'self'" class="main">
@@ -351,7 +349,10 @@ onMounted(async () => {
          **当前主题 · 字体**（右，原版在右上角）；正文不被挤下去。 -->
     <main v-else class="main note">
       <div class="note-head">
-        <span class="title">{{ metaTag || '速记' }}</span>
+        <span class="title">
+          <span class="title-dot" :class="{ tagged: !!metaTag }" />
+          <span class="title-text">{{ metaTag || '速记' }}</span>
+        </span>
         <span class="right">
           <span class="wc">{{ noteChars }} 字</span>
           <span class="brand">{{ fontLabel }}<template v-if="fontLabel && themeName"> · </template>{{ themeName }}</span>
@@ -363,7 +364,9 @@ onMounted(async () => {
       </div>
       <div class="note-foot">
         <span v-if="metaDate" class="meta">📅 {{ metaDate }} {{ metaWeekday }}</span>
-        <span class="st" :class="statusKind" :key="statusSeq">{{ statusText }}</span>
+        <span v-if="statusText" class="st" :class="statusKind" :key="statusSeq">
+          <span class="st-dot" />{{ statusText }}
+        </span>
       </div>
     </main>
   </div>
@@ -529,11 +532,11 @@ textarea:focus {
 .note-head {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 22px;
-  padding: 4px 22px;
+  padding: 7px 18px;
   font-size: 12px;
   color: var(--sw-dim);
   border-bottom: 1px solid var(--sw-border);
@@ -543,29 +546,50 @@ textarea:focus {
 .note-head .title {
   flex: 1 1 auto;
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sw-fg);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.note-head .title-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.note-head .title-dot.tagged {
+  background: var(--sw-accent);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.42);
+}
+
+.note-head .title-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--sw-fg);
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .note-head .right {
   flex: none;
   display: flex;
-  align-items: baseline;
-  gap: 22px;
+  align-items: center;
+  gap: 18px;
 }
 
 .note-head .wc {
   flex: none;
-  opacity: 0.9;
+  opacity: 0.88;
   font-variant-numeric: tabular-nums;
 }
 
 .note-head .brand {
   flex: none;
-  opacity: 0.8;
+  opacity: 0.72;
   white-space: nowrap;
 }
 
@@ -575,14 +599,13 @@ textarea:focus {
 }
 
 /* 底部状态行：对应原生版 `StatusBar` 的位置（日期 / 星期 / 标签 + 提示）。
-   ⚠ 中间那格（保存状态）用 flex:1 撑开，别再写 justify-content: space-between。
    ⚠ 日期为空（还没载入）时不渲染，别留一个空的「📅 」。 */
 .note-foot {
   flex: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
-  padding: 6px 22px;
+  padding: 7px 18px;
   font-size: 12px;
   color: var(--sw-dim);
   border-top: 1px solid var(--sw-border);
@@ -591,21 +614,32 @@ textarea:focus {
 
 .note-foot .meta {
   flex: none;
-  opacity: 0.9;
+  opacity: 0.86;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .note-foot .st {
   /* 状态在底栏**右侧**：左边日期 / 星期，右边「已保存 …」（用户 2026-10-23 要求）。
-     margin-left:auto 把它推到行尾，比 justify-content: space-between 更稳
-     —— 中间没有第三格时，space-between 会把它顶在中间。 */
+     margin-left:auto 把它推到行尾，比 justify-content: space-between 更稳。 */
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  /* 每次保存 / 状态变化闪一下：内容没改动时文字与上次相同，
-     不加这一步就「看不出按过 Ctrl+S」。 */
+  font-variant-numeric: tabular-nums;
   animation: status-flash 260ms ease-out;
+}
+
+.note-foot .st-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
 }
 
 @keyframes status-flash {
@@ -640,12 +674,7 @@ textarea:focus {
   cursor: pointer;
 }
 
-.nav.off {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.nav:hover:not(.off):not(.on) {
+.nav:hover:not(.on) {
   background: var(--sw-bg-alt);
 }
 </style>

@@ -178,7 +178,7 @@ Obsidian；脚本会临时备份并还原 `%AppData%\SevenWork\_config.ini` 与
 ## 开发
 
 ```powershell
-# 纯逻辑回归（不建窗口、不读配置、不碰真实笔记）：AHK 109 条 + 前端 17 条
+# 纯逻辑回归（不建窗口、不读配置、不碰真实笔记）：AHK 127 条 + 前端 17 条
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\run-tests.ps1
 
 # 文档与编码体检：链接 / LF / CRLF / 版本号 / 代码围栏

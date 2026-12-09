@@ -1,0 +1,573 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   light.css —— 亮色磨砂器物层（晴雾宣瓷及未来所有亮色主题共用）
+   · 作用域：严格限定在 html[data-style='glass'][data-mode='light'] 下，
+     零污染现有深色主题（哑光灰 / 霜青琉璃）。
+   · 特异性：比 glass.css（0,2,1）与 scoped CSS（0,2,0）高一个属性选择器，
+     无需任何 !important。
+   · 光影哲学：微暖石膏雾底 + 悬浮宣白瓷板 + 1px 白釉高光 + 极轻漫射落影 + 松烟深墨字。
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 亮色语义 token 覆写 ──────────────────────────────────────────── */
+html[data-style='glass'][data-mode='light'] {
+  color-scheme: light;
+
+  --sw-ink-dark: #FFFFFF;
+  --sw-surface-recess: rgba(31, 32, 30, 0.045);
+  --sw-surface-lift: rgba(255, 255, 255, 0.86);
+  --sw-hairline: rgba(31, 32, 30, 0.09);
+  --sw-accent-2: #4A6674;
+  --sw-warn: #232624;
+  --sw-warn-bg: rgba(59, 91, 107, 0.08);
+  --sw-warn-border: rgba(59, 91, 107, 0.45);
+  --sw-shadow-1: 0 1px 2px rgba(28, 30, 28, 0.06);
+  --sw-shadow-2: 0 8px 22px rgba(28, 30, 28, 0.08);
+  --sw-shadow-3: 0 18px 42px rgba(28, 30, 28, 0.12);
+}
+
+/* ── 1. 晴雾环境光场与微宣纸肌理 ─────────────────────────────────────── */
+html[data-style='glass'][data-mode='light'] body::before {
+  background:
+    radial-gradient(
+      ellipse 95% 80% at 10% -10%,
+      rgba(var(--sw-light-1, 255, 252, 244), 0.78) 0%,
+      rgba(var(--sw-light-1, 255, 252, 244), 0.28) 34%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 76% 64% at 92% 110%,
+      rgba(var(--sw-light-2, 198, 218, 228), 0.36) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 140% 120% at 48% 28%,
+      transparent 44%,
+      rgba(38, 42, 38, 0.055) 84%,
+      rgba(38, 42, 38, 0.095) 100%
+    );
+}
+
+html[data-style='glass'][data-mode='light'] .sw-aurora {
+  opacity: 0.46;
+  filter: blur(clamp(14px, 4vmin, 28px)) saturate(108%);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-orb {
+  mix-blend-mode: normal;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(var(--c), 0.65) 0%,
+    rgba(var(--c), 0.24) 28%,
+    rgba(var(--c), 0.06) 44%,
+    transparent 62%
+  );
+}
+
+html[data-style='glass'][data-mode='light'] body::after {
+  mix-blend-mode: multiply;
+  opacity: var(--sw-frost, 0.014);
+}
+
+/* ── 2. 悬浮瓷板（面板 / 笔记 / 文本库）──────────────────────────────── */
+html[data-style='glass'][data-mode='light'] .sw-plate {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(31, 32, 30, 0.06),
+    inset 0 0 0 1px rgba(31, 32, 30, 0.075),
+    0 1px 2px rgba(28, 30, 28, 0.055),
+    0 10px 26px rgba(28, 30, 28, 0.075),
+    0 24px 54px -28px rgba(28, 30, 28, 0.12);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-plate::before {
+  background: conic-gradient(
+    from 200deg,
+    rgba(255, 255, 255, 0.25),
+    rgba(255, 255, 255, 0.9) 14%,
+    rgba(var(--sw-rim-rgb, 59, 91, 107), 0.16) 36%,
+    rgba(31, 32, 30, 0.08) 58%,
+    rgba(255, 255, 255, 0.72) 84%,
+    rgba(255, 255, 255, 0.25)
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .sw-plate::after {
+  mix-blend-mode: normal;
+  background: radial-gradient(
+    280px 220px at var(--spec-x, 28%) var(--spec-y, 16%),
+    rgba(255, 255, 255, 0.32),
+    transparent 70%
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .pnav {
+  background:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(250, 249, 246, 0.68) 46%,
+      rgba(242, 240, 235, 0.62) 100%
+    );
+}
+
+html[data-style='glass'][data-mode='light'] .pmain {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(250, 249, 246, 0.84) 55%,
+      rgba(246, 245, 241, 0.82) 100%
+    );
+}
+
+/* 笔记主板：保持实心不透明宣白底与零 backdrop-filter */
+html[data-style='glass'][data-mode='light'] .main.note {
+  background: var(--sw-bg, #F7F6F2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(31, 32, 30, 0.06),
+    inset 0 0 0 1px rgba(31, 32, 30, 0.08),
+    0 1px 2px rgba(28, 30, 28, 0.05),
+    0 12px 28px rgba(28, 30, 28, 0.08);
+}
+
+html[data-style='glass'][data-mode='light'] .main.note::before {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(31, 32, 30, 0.07);
+}
+
+html[data-style='glass'][data-mode='light'] .main.note::after,
+html[data-style='glass'][data-mode='light'] .pv::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.95) 16%,
+    rgba(var(--sw-rim-rgb, 59, 91, 107), 0.16) 56%,
+    transparent 88%
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .pv {
+  background:
+    linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(249, 248, 244, 0.8) 54%,
+      rgba(243, 242, 237, 0.78) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(31, 32, 30, 0.06),
+    inset 0 0 0 1px rgba(31, 32, 30, 0.08),
+    0 1px 2px rgba(28, 30, 28, 0.055),
+    0 12px 28px rgba(28, 30, 28, 0.085);
+}
+
+/* ── 3. 基础控件（白瓷按键 / 黑曜主按钮 / 柔灰槽）──────────────────────── */
+html[data-style='glass'][data-mode='light'] .sw-btn {
+  border-color: rgba(31, 32, 30, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(240, 239, 235, 0.92));
+  color: var(--sw-fg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(31, 32, 30, 0.05),
+    0 1px 3px rgba(28, 30, 28, 0.08);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn:hover {
+  border-color: rgba(var(--sw-rim-rgb, 59, 91, 107), 0.42);
+  background: linear-gradient(180deg, #FFFFFF, rgba(244, 245, 243, 0.96));
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 8px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.12);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn:active {
+  box-shadow: inset 0 1px 3px rgba(31, 32, 30, 0.14);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn--primary {
+  border-color: rgba(24, 30, 34, 0.72);
+  background: linear-gradient(180deg, #323B41, #22282C 52%, #191E22);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 8px rgba(20, 26, 30, 0.2);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn--primary:hover {
+  border-color: rgba(24, 30, 34, 0.88);
+  background: linear-gradient(180deg, #3B464E, #283036 52%, #1F252A);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 4px 12px rgba(20, 26, 30, 0.24);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sw-dim);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-btn--ghost:hover {
+  border-color: rgba(31, 32, 30, 0.11);
+  background: rgba(31, 32, 30, 0.048);
+  color: var(--sw-fg);
+  box-shadow: none;
+}
+
+html[data-style='glass'][data-mode='light'] input,
+html[data-style='glass'][data-mode='light'] textarea,
+html[data-style='glass'][data-mode='light'] select,
+html[data-style='glass'][data-mode='light'] .sw-input {
+  border-color: rgba(31, 32, 30, 0.14);
+  background: rgba(31, 32, 30, 0.036);
+  color: var(--sw-fg);
+  box-shadow:
+    inset 0 1px 2px rgba(31, 32, 30, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-style='glass'][data-mode='light'] input::placeholder,
+html[data-style='glass'][data-mode='light'] textarea::placeholder {
+  color: rgba(106, 108, 104, 0.74);
+}
+
+html[data-style='glass'][data-mode='light'] input:focus,
+html[data-style='glass'][data-mode='light'] textarea:focus,
+html[data-style='glass'][data-mode='light'] select:focus,
+html[data-style='glass'][data-mode='light'] .sw-input:focus {
+  border-color: rgba(var(--sw-rim-rgb, 59, 91, 107), 0.56);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 0 0 3px var(--sw-ring),
+    inset 0 1px 2px rgba(31, 32, 30, 0.04);
+}
+
+html[data-style='glass'][data-mode='light'] select option {
+  background: var(--sw-bg, #F7F6F2);
+  color: var(--sw-fg, #1F201E);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-seg {
+  border-color: rgba(31, 32, 30, 0.1);
+  background: rgba(31, 32, 30, 0.055);
+  box-shadow:
+    inset 0 1px 2px rgba(31, 32, 30, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-seg__btn:hover:not(.on) {
+  color: var(--sw-fg);
+  background: rgba(31, 32, 30, 0.045);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-seg__btn.on {
+  color: #161817;
+  border-color: rgba(31, 32, 30, 0.1);
+  background: linear-gradient(180deg, #FFFFFF, #F4F3EF);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 1px 3px rgba(28, 30, 28, 0.12);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-pill {
+  border-color: rgba(31, 32, 30, 0.11);
+  background: rgba(255, 255, 255, 0.52);
+  color: var(--sw-dim);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-pill:hover:not(.on) {
+  color: var(--sw-fg);
+  border-color: rgba(31, 32, 30, 0.22);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-pill.on {
+  color: #FFFFFF;
+  border-color: rgba(31, 38, 42, 0.82);
+  background: linear-gradient(180deg, #323B41, #20262B);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 4px rgba(20, 26, 30, 0.18);
+}
+
+html[data-style='glass'][data-mode='light'] ::-webkit-scrollbar-thumb {
+  background: rgba(31, 32, 30, 0.2);
+}
+
+html[data-style='glass'][data-mode='light'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 32, 30, 0.38);
+}
+
+/* ── 4. 笔记窗与 Markdown 正文 ───────────────────────────────────────── */
+html[data-style='glass'][data-mode='light'] .note-head {
+  border-bottom-color: rgba(31, 32, 30, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(31, 32, 30, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-style='glass'][data-mode='light'] .note-head .title-dot {
+  background: rgba(31, 32, 30, 0.24);
+}
+
+html[data-style='glass'][data-mode='light'] .note-head .title-dot.tagged {
+  background: var(--sw-accent);
+  box-shadow: 0 0 6px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.32);
+}
+
+html[data-style='glass'][data-mode='light'] .note-foot {
+  border-top-color: rgba(31, 32, 30, 0.08);
+  background: linear-gradient(180deg, rgba(31, 32, 30, 0.012), rgba(31, 32, 30, 0.036));
+  box-shadow: none;
+}
+
+html[data-style='glass'][data-mode='light'] h1,
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror h1,
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror h2,
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror h3,
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror h4 {
+  color: #151615;
+  text-shadow: none;
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror strong {
+  filter: none;
+  color: #101211;
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror ::selection {
+  background: var(--sw-select);
+  color: #151615;
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror a {
+  color: var(--sw-accent);
+  text-decoration-color: rgba(var(--sw-rim-rgb, 59, 91, 107), 0.36);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror a:hover {
+  color: #1E3A47;
+  text-decoration-color: rgba(30, 58, 71, 0.8);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror code {
+  color: #1F262A;
+  background: rgba(31, 32, 30, 0.055);
+  border-color: rgba(31, 32, 30, 0.1);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror pre {
+  background: linear-gradient(180deg, rgba(31, 32, 30, 0.038), rgba(31, 32, 30, 0.02));
+  border-color: rgba(31, 32, 30, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror pre code {
+  color: #1E2428;
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror blockquote {
+  color: #4D524F;
+  background: linear-gradient(90deg, rgba(var(--sw-rim-rgb, 59, 91, 107), 0.07), transparent 72%);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror blockquote::before {
+  background: linear-gradient(180deg, var(--sw-accent), rgba(var(--sw-rim-rgb, 59, 91, 107), 0.12));
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror th {
+  background: rgba(31, 32, 30, 0.048);
+  color: #151615;
+  box-shadow: inset 0 -1px 0 rgba(31, 32, 30, 0.14);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror td,
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror th {
+  border-color: rgba(31, 32, 30, 0.13);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror tbody tr:hover {
+  background: rgba(31, 32, 30, 0.025);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror li[data-item-type='task']::before {
+  border-color: rgba(31, 32, 30, 0.34);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 1px rgba(31, 32, 30, 0.08);
+}
+
+html[data-style='glass'][data-mode='light']
+  .sw-editor
+  .ProseMirror
+  li[data-item-type='task'][data-checked='true']::before {
+  background: var(--sw-accent);
+  border-color: var(--sw-accent);
+  box-shadow: 0 0 0 2px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.15);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror hr {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(31, 32, 30, 0.18) 20%,
+    rgba(31, 32, 30, 0.18) 80%,
+    transparent
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror img {
+  box-shadow:
+    0 0 0 1px rgba(31, 32, 30, 0.1),
+    0 6px 20px rgba(28, 30, 28, 0.12);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-editor .ProseMirror p.is-editor-empty:first-child::before {
+  color: rgba(106, 108, 104, 0.62);
+}
+
+/* ── 5. 工作台面板（PanelView）───────────────────────────────────────── */
+html[data-style='glass'][data-mode='light'] .pdot {
+  box-shadow:
+    0 0 0 3px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.12),
+    0 0 8px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.25);
+}
+
+html[data-style='glass'][data-mode='light'] .pitem:hover:not(.on) {
+  background: rgba(31, 32, 30, 0.045);
+}
+
+html[data-style='glass'][data-mode='light'] .pitem.on {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.68) 70%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  border-color: rgba(31, 32, 30, 0.09);
+  color: #151615;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 8px -3px rgba(28, 30, 28, 0.12);
+}
+
+html[data-style='glass'][data-mode='light'] .pitem-dirty {
+  background: var(--sw-accent);
+  box-shadow: 0 0 6px rgba(var(--sw-rim-rgb, 59, 91, 107), 0.45);
+}
+
+html[data-style='glass'][data-mode='light'] .phead::after {
+  background: linear-gradient(
+    90deg,
+    rgba(31, 32, 30, 0.13) 0%,
+    rgba(31, 32, 30, 0.04) 62%,
+    transparent 100%
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .pglabel::after {
+  background: linear-gradient(90deg, rgba(31, 32, 30, 0.11), transparent);
+}
+
+html[data-style='glass'][data-mode='light'] .prow:hover {
+  background: rgba(31, 32, 30, 0.036);
+}
+
+html[data-style='glass'][data-mode='light'] .pkey {
+  background: linear-gradient(180deg, #FFFFFF, #EEEDE8);
+  border: 1px solid rgba(31, 32, 30, 0.12);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 0 rgba(31, 32, 30, 0.06),
+    0 1px 2px rgba(28, 30, 28, 0.08);
+  color: #2B424E;
+}
+
+html[data-style='glass'][data-mode='light'] .pwarn {
+  background: rgba(59, 91, 107, 0.07);
+}
+
+html[data-style='glass'][data-mode='light'] .pspec {
+  border-color: rgba(31, 32, 30, 0.085);
+  background: rgba(31, 32, 30, 0.028);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-style='glass'][data-mode='light'] .pfoot2 {
+  border-top-color: rgba(31, 32, 30, 0.08);
+  background: linear-gradient(180deg, rgba(31, 32, 30, 0.018), rgba(31, 32, 30, 0.048));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-style='glass'][data-mode='light'] .pstatus.err {
+  color: #111211;
+}
+
+html[data-style='glass'][data-mode='light'] .psearch-clear,
+html[data-style='glass'][data-mode='light'] .pv-clear {
+  background: rgba(31, 32, 30, 0.08);
+  color: var(--sw-dim);
+}
+
+html[data-style='glass'][data-mode='light'] .psearch-clear:hover,
+html[data-style='glass'][data-mode='light'] .pv-clear:hover {
+  background: rgba(31, 32, 30, 0.15);
+  color: #151615;
+}
+
+/* ── 6. 文本库（PromptView）与通用列表 ───────────────────────────────── */
+html[data-style='glass'][data-mode='light'] .pv-item:hover:not(.on) {
+  background: rgba(31, 32, 30, 0.042);
+}
+
+html[data-style='glass'][data-mode='light'] .sw-list__item::after {
+  background: linear-gradient(
+    100deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 82%
+  );
+}
+
+html[data-style='glass'][data-mode='light'] .sw-list__item.is-active,
+html[data-style='glass'][data-mode='light'] .pv-item.on {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.94),
+    rgba(255, 255, 255, 0.68)
+  );
+  border-color: rgba(31, 32, 30, 0.09);
+  box-shadow:
+    inset 2px 0 0 var(--sw-accent),
+    0 2px 8px -3px rgba(28, 30, 28, 0.1);
+  color: #151615;
+}
+
+html[data-style='glass'][data-mode='light'] .pv-cat {
+  border-color: rgba(var(--sw-rim-rgb, 59, 91, 107), 0.2);
+  background: rgba(var(--sw-rim-rgb, 59, 91, 107), 0.075);
+  color: var(--sw-accent);
+}
+
+html[data-style='glass'][data-mode='light'] .pv-preview {
+  border-color: rgba(31, 32, 30, 0.085);
+  background: rgba(31, 32, 30, 0.032);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-style='glass'][data-mode='light'] .pv-pre-title {
+  color: #151615;
+}
+
+html[data-style='glass'][data-mode='light'] .pv-foot {
+  border-top-color: rgba(31, 32, 30, 0.085);
+}
+
+html[data-style='glass'][data-mode='light'] [data-tip]::after {
+  border-color: rgba(31, 32, 30, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1F201E;
+  box-shadow: 0 6px 18px rgba(28, 30, 28, 0.14);
+}

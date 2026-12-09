@@ -1,4 +1,7 @@
 #Requires AutoHotkey v2.0
+; 仅压制加载期 VarUnset 模态框：Store 用例只调纯函数，不拉入 Config；
+; 若测试误触未赋值变量，运行期仍会抛 UnsetError 并被下方顶层 try/catch 记为 FAIL。
+#Warn VarUnset, OutputDebug
 ; ═══════════════════════════════════════════════════════════════════════════
 ;  RunTests —— 纯逻辑回归（不建窗口、不读配置、不碰真实笔记）
 ; ═══════════════════════════════════════════════════════════════════════════
@@ -15,6 +18,8 @@
 #Include ..\src\WorkBench\Capabilities\Web\JsText.ahk
 #Include ..\src\WorkBench\Capabilities\Document\DocxHeadingFix.ahk
 #Include ..\src\WorkBench\Capabilities\Document\DocxNumberFix.ahk
+#Include ..\src\modules\SevenNote\Services\NoteStoreService.ahk
+#Include ..\src\modules\Text\Services\PromptStoreService.ahk
 
 #Include TestLib.ahk
 #Include Cases\RectMath.Tests.ahk
@@ -22,6 +27,7 @@
 #Include Cases\CommandLine.Tests.ahk
 #Include Cases\JsText.Tests.ahk
 #Include Cases\Docx.Tests.ahk
+#Include Cases\Store.Tests.ahk
 
 ; ─── 日志：与调试产物同目录，跑完看这一个文件 ───
 logDir := A_Temp . "\SevenWorkDev"
@@ -38,6 +44,7 @@ try {
     CommandLine_Tests()
     JsText_Tests()
     Docx_Tests()
+    Store_Tests()
 } catch as e {
     T_Line("")
     T_Line("!! 未捕获异常：" . e.Message)

@@ -12,7 +12,7 @@ type ChromeWebView = {
   addEventListener(type: string, cb: (e: MessageEvent) => void): void
 }
 
-export function webview(): ChromeWebView | null {
+function webview(): ChromeWebView | null {
   const wv = (window as any).chrome?.webview
   return wv ?? null
 }
@@ -22,7 +22,7 @@ export function isHosted(): boolean {
   return !!webview()?.hostObjects?.ahk
 }
 
-export function bridge(): Record<string, any> | null {
+function bridge(): Record<string, any> | null {
   return webview()?.hostObjects?.ahk ?? null
 }
 
@@ -104,6 +104,14 @@ const MATERIAL_KEYS = new Set([
   'bright',
   'frost',
   'spec',
+  'aur-1',
+  'aur-2',
+  'aur-3',
+  'aur-4',
+  'aur-5',
+  'light-1',
+  'light-2',
+  'rim-rgb',
 ])
 
 /**
@@ -173,11 +181,13 @@ export function applyTheme(t: Theme): void {
     // 既不像分隔线也不像强调色。派生只写一处，网页与 AHK 窗口才对得上。
     // 缺字段时退回本地推导：`npm run dev` 在浏览器里跑，没有 AHK 推值。
     const dark = t.dark ?? luminance(t.edBg) < 128
+    root.dataset.mode = dark ? 'dark' : 'light'
+    r.colorScheme = dark ? 'dark' : 'light'
     r.setProperty('--sw-accent', hex(t.accent ?? (dark ? '7FB4D8' : '4A7C9E')))
     r.setProperty('--sw-border', hex(t.border ?? (dark ? shift(t.edBg, 12) : shift(t.edBg, -14))))
     r.setProperty('--sw-code-bg', hex(t.codeBg ?? (dark ? shift(t.edBg, 12) : shift(t.edBg, -8))))
-    r.setProperty('--sw-select', hexToRgba(t.accent ?? t.dim, 0.26))
-    r.setProperty('--sw-ring', hexToRgba(t.accent ?? t.dim, 0.3))
+    r.setProperty('--sw-select', hexToRgba(t.accent ?? t.dim, dark ? 0.26 : 0.2))
+    r.setProperty('--sw-ring', hexToRgba(t.accent ?? t.dim, dark ? 0.3 : 0.24))
     root.dataset.theme = t.name
 
     // ── 全局外观 ─────────────────────────────────────────────────────────

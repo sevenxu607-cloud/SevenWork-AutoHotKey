@@ -50,7 +50,47 @@ class ThemeService {
         ;   tokens.css 里的「薄透」档（blur 15 / sat 120% / tint .028 / edge .4 /
         ;   frost .016 / spec .8）—— 默认值只写一处，这里不跟着抄一遍。
         {name: "哑光灰", win: "242424", edBg: "2E2E2E", text: "F2F2F2", dim: "BABABA"
-            , accent: "E4E4E4", style: "glass"}
+            , accent: "E4E4E4", style: "glass"},
+        ; 霜青琉璃（v2.19+ 第二套主题）：冷艳留在板外 18px 环境光场与 1px 冰棱，
+        ; 正文区坚持低饱和深玄青实底（#1E2731 + #EEF4F9 ≈ 13.5:1），零 backdrop-filter。
+        ; ⚠ 含连字符的材质键必须用 Map(...)，不能写对象字面量（见 .clinerules/03）。
+        {name: "霜青琉璃", win: "182028", edBg: "1E2731", text: "EEF4F9", dim: "9CB0C4"
+            , accent: "7DD3EC", style: "glass"
+            , material: Map(
+                "aur-1",   "125, 211, 236",
+                "aur-2",   "96, 168, 228",
+                "aur-3",   "184, 236, 250",
+                "aur-4",   "112, 138, 216",
+                "aur-5",   "156, 224, 244",
+                "light-1", "132, 222, 248",
+                "light-2", "98, 152, 232",
+                "rim-rgb", "145, 224, 246",
+                "edge",    "rgba(145, 224, 246, 0.25)",
+                "edge-a",  "0.52",
+                "sat",     "126%",
+                "bright",  "1.06"
+            )},
+        ; 晴雾宣瓷（v2.19+ 第三套主题）：现代极简亮色磨砂，微暖石膏雾底 + 悬浮宣白瓷板
+        ; + 松烟深墨正文（#1F201E 在 #F7F6F2 上 ≈ 14.9:1）。IsDark("E6E4DE") = false，
+        ; 前端自动挂 data-mode="light" 走 light.css 正向光影，Win32 标题栏与滚动条自动切浅色。
+        {name: "晴雾宣瓷", win: "E6E4DE", edBg: "F7F6F2", text: "1F201E", dim: "6A6C68"
+            , accent: "3B5B6B", style: "glass"
+            , material: Map(
+                "aur-1",   "255, 248, 236",
+                "aur-2",   "214, 228, 236",
+                "aur-3",   "255, 255, 255",
+                "aur-4",   "232, 226, 214",
+                "aur-5",   "226, 236, 242",
+                "light-1", "255, 252, 244",
+                "light-2", "198, 218, 228",
+                "rim-rgb", "59, 91, 107",
+                "edge",    "rgba(31, 32, 30, 0.12)",
+                "edge-a",  "0.36",
+                "blur",    "16px",
+                "sat",     "112%",
+                "bright",  "1.02",
+                "frost",   "0.014"
+            )}
     ]
 
     static _current := 1
@@ -60,6 +100,21 @@ class ThemeService {
 
     static GetCurrent() => this._current
     static GetName() => this.Themes[this._current].name
+
+    static Names() {
+        out := []
+        for t in this.Themes
+            out.Push(t.name)
+        return out
+    }
+
+    static IndexOfName(name) {
+        for i, t in this.Themes {
+            if (t.name = name)
+                return i
+        }
+        return 0
+    }
 
     ; ─── 语义色板 ─────────────────────────────────────────────────────────
     ; 与前端 --sw-* 同名同义：

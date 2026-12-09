@@ -38,20 +38,44 @@ class ThemeModule {
     }
 
     ; ─── 设置页 ────────────────────────────────────────────────────────
-    ; 平台只认 {title, hint, fields, apply}。这里**故意不给 fields / apply**：
-    ;   前端只在 hasApply 时渲染「保存设置」，空 fields 就只剩说明文字 ——
-    ;   没有「改了没生效」的假入口，也不必为只有一套主题做一个单选项下拉框。
-    ;
-    ; ⚠ 主题名从 ThemeService 取，不在这里存一份：改名只改主题表。
+    ; 平台只认 {title, hint, fields, apply}：当主题表 >= 2 套时提供下拉选择，
+    ; 选中保存即广播 Theme.Changed（也可随时按 Alt+T 一键循环切换）；仍不提供参数滑杆。
+    ; ⚠ 主题列表从 ThemeService 取，不在这里另存一份：加主题只改主题表。
     static GetSettingsSpec() {
-        return {
-            title: "外观",
-            hint: "当前主题：" . ThemeService.GetName()
-                . "`n整套观感（配色、材质、圆角、动效）由主题自己定义，不在这里逐项调 ——"
-                . "几个数值单独拉，很容易凑出一套不协调的界面。"
-                . "`n笔记正文的字体 / 字号归笔记模块，不在这里。"
-                . "`n有多套主题之后，这一页会是主题列表（选中即应用），不会再加参数滑杆。",
-            fields: []
+        names := ThemeService.Names()
+        if (names.Length <= 1) {
+            return {
+                title: "外观",
+                hint: "当前主题：" . ThemeService.GetName()
+                    . "`n整套观感（配色、材质、圆角、动效）由主题自己定义，不在这里逐项调。"
+                    . "`n笔记正文的字体 / 字号归笔记模块，不在这里。",
+                fields: []
+            }
         }
+        return {
+            title: "主题选择",
+            hint: "整套观感（配色、环境光场与材质）由主题自己定义，不提供逐项参数滑杆；"
+                . "平时也可直接按 Alt+T 一键循环切换，笔记正文字体 / 字号归笔记模块。",
+            fields: [
+                {
+                    key: "Theme",
+                    label: "当前主题",
+                    kind: "select",
+                    value: ThemeService.GetName(),
+                    options: names
+                }
+            ],
+            apply: (values) => ThemeModule._Apply(values)
+        }
+    }
+
+    static _Apply(values) {
+        if !IsObject(values) || !values.HasProp("Theme")
+            return {ok: false, reason: "未指定主题"}
+        idx := ThemeService.IndexOfName(Trim("" . values.Theme))
+        if !idx
+            return {ok: false, reason: "未知主题：" . values.Theme}
+        ThemeService.Apply(idx)
+        return {ok: true}
     }
 }

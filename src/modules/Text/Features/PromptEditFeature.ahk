@@ -21,11 +21,11 @@ class PromptEditFeature {
     static _hint := ""
     static _editing := ""   ; 正在编辑的条目（对象）；"" = 新建
 
-    ; 新建时预填的分类（上次保存用过的那个）。只放内存 —— 重启回落到「未分类」，
-    ; 不为一个便利值去动 Config（Kernel 冻结区）。
+    ; 新建时预填的分类（按 prompts / skills 分库记住，避免双库串分类）。
+    ; 只放内存 —— 重启回落到「未分类」，不为一个便利值去动 Config（Kernel 冻结区）。
     static _lib := ""
 
-    static _lastCat := ""
+    static _lastCatByLib := Map()
 
     ; 打开时记下的内容基线（标题 / 分类 / 正文）。
     ; 退出守卫靠它判断「改了没保存」；空串 = 当前没有正在编辑的内容
@@ -96,14 +96,16 @@ class PromptEditFeature {
             this._gui.Title   := Config.AppName . " · " . (PromptStoreService.Lib = "skills" ? "编辑 Skill" : "编辑提示词")
         } else {
             this._title.Value := ""
-            this._SetCatText(this._lastCat)
+            lastCat := this._lastCatByLib.Has(this._lib) ? this._lastCatByLib[this._lib] : ""
+            this._SetCatText(lastCat)
             this._body.Value  := ""
             this._del.Enabled := false
             this._gui.Title   := Config.AppName . " · " . (PromptStoreService.Lib = "skills" ? "新建 Skill" : "新建提示词")
         }
 
         this._gui.Show("w520 h480 Hide")
-        if !ZoneService.CenterIn(this.Hwnd(), "aux")
+        placeRes := ZoneService.CenterIn(this.Hwnd(), "aux")
+        if !(IsObject(placeRes) && placeRes.ok)
             this._gui.Show("w520 h480")
         else
             this._gui.Show()
@@ -321,8 +323,9 @@ class PromptEditFeature {
             this._ShowError(res)
             return
         }
-        ; 记住这次用的分类：下一条新建时直接预填（本轮内有效，重启回落到「未分类」）
-        this._lastCat := PromptStoreService.SanitizeCategory(catText)
+        ; 记住这次用的分类：下一条同库新建时直接预填（本轮内有效，重启回落到「未分类」）
+        libKey := (this._lib != "") ? this._lib : PromptStoreService.Lib
+        this._lastCatByLib[libKey] := PromptStoreService.SanitizeCategory(catText)
         ttl := PromptStoreService.SanitizeName(this._title.Value)
         this.Hide()
         PromptWindowFeature.Reload(true)

@@ -82,7 +82,7 @@ html[data-style='glass'] .sw-aurora {
      ⚠ v2.13 把上限从 60px 收到 38px：去色后光团是白的、层次全靠浓度差，
        模糊一过头就摊平成「均匀灰」。同理下限从 14 降到 12 —— 小窗要保住团形。
        sat 从 115% 降到 110%：灰上饱和变换是恒等，留着只是给将来的彩色主题。 */
-  filter: blur(clamp(10px, 3.5vmin, 24px)) saturate(100%);
+  filter: blur(clamp(10px, 3.5vmin, 24px)) saturate(var(--sw-sat, 100%));
   /* v2.14：光团退居「光源」，让位给 body::before 的环境光场（主光 + 暗角）。
      收到的原因很具体：orb 尺寸用 vmin —— **相对的是视口**（面板逻辑 940x700，
      150% 缩放下物理 1410x1050，但 CSS 视口仍是 940x700），46vmin ≈ 432px。
@@ -172,19 +172,17 @@ html[data-style='glass'] body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    /* ① 主光源：从左上角斜着进来，是唯一的「强」光。
-       0.15 → 0.19：板外留边加到 18px 后，这圈背景有了地方显示光；
-       原来那点强度在 940x700 的窗口里几乎读不出方向。 */
+    /* ① 主光源：从左上角斜着进来，是唯一的「强」光。 */
     radial-gradient(
       ellipse 95% 78% at 10% -12%,
-      rgba(255, 255, 255, 0.19) 0%,
-      rgba(255, 255, 255, 0.07) 30%,
+      rgba(var(--sw-light-1, 255, 255, 255), 0.19) 0%,
+      rgba(var(--sw-light-1, 255, 255, 255), 0.07) 30%,
       transparent 58%
     ),
     /* ② 辅助冷光：右下极淡一层，避免暗部彻底死黑（死黑会让玻璃边发脏） */
     radial-gradient(
       ellipse 72% 62% at 92% 112%,
-      rgba(198, 208, 224, 0.09) 0%,
+      rgba(var(--sw-light-2, 198, 208, 224), 0.12) 0%,
       transparent 55%
     ),
     /* ③ 暗角：把视觉重心压向中上，四周收进去。
@@ -218,11 +216,11 @@ html[data-style='glass'] .sw-plate {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    inset 0 0 0 1px rgba(233, 233, 233, 0.1),
+    inset 0 0 0 1px rgba(var(--sw-rim-rgb, 233, 233, 233), 0.12),
     0 1px 2px rgba(20, 20, 20, 0.16),
     0 10px 22px rgba(20, 20, 20, 0.18),
     0 26px 60px -30px rgba(20, 20, 20, 0.26),
-    0 0 22px -10px rgba(184, 184, 184, calc(var(--sw-edge-a, 0.4) * 0.5));
+    0 0 26px -10px rgba(var(--sw-rim-rgb, 184, 184, 184), calc(var(--sw-edge-a, 0.4) * 0.55));
 }
 
 html[data-style='glass'] .sw-plate::before {
@@ -235,11 +233,11 @@ html[data-style='glass'] .sw-plate::before {
   background: conic-gradient(
     from 200deg,
     rgba(255, 255, 255, 0.03),
-    rgba(231, 231, 231, calc(var(--sw-edge-a, 0.7) * 1)) 12%,
+    rgba(var(--sw-rim-rgb, 231, 231, 231), calc(var(--sw-edge-a, 0.7) * 1)) 12%,
     rgba(255, 255, 255, 0.06) 28%,
-    rgba(190, 190, 190, calc(var(--sw-edge-a, 0.7) * 0.8)) 52%,
+    rgba(var(--sw-rim-rgb, 190, 190, 190), calc(var(--sw-edge-a, 0.7) * 0.8)) 52%,
     rgba(255, 255, 255, 0.04) 72%,
-    rgba(223, 223, 223, calc(var(--sw-edge-a, 0.7) * 0.75)) 88%,
+    rgba(var(--sw-rim-rgb, 223, 223, 223), calc(var(--sw-edge-a, 0.7) * 0.75)) 88%,
     rgba(255, 255, 255, 0.03)
   );
   -webkit-mask:
@@ -439,7 +437,7 @@ html[data-style='glass'] .nav::after {
   transition: transform 520ms var(--sw-ease-out);
 }
 
-html[data-style='glass'] .nav:hover:not(.off):not(.on)::after {
+html[data-style='glass'] .nav:hover:not(.on)::after {
   transform: translateX(115%);
 }
 
@@ -451,17 +449,8 @@ html[data-style='glass'] .nav.on {
   color: #ffffff;
 }
 
-html[data-style='glass'] .nav.off {
-  color: var(--sw-dim);
-  opacity: 0.38;
-}
-
 /* ── 4. 按钮 ────────────────────────────────────────────────────────────
-   两套选择器：① 覆盖现有 .note-act button（scoped 0,2,1 → 我们 0,2,2）
-                ② 将来的 .sw-btn 通用类
-   主按钮用「亮底 + 深字」：青底 #CECECE 上配 #111111 对比度 12.9，
-   比「深底 + 青字」更亮眼，也不会在青光斑上糊掉。 */
-html[data-style='glass'] .note-act button,
+   主按钮用「亮底 + 深字」：灰白底上配 #111111 对比度 12.9，在深色板上清晰可辨。 */
 html[data-style='glass'] .sw-btn {
   position: relative;
   padding: 6px 15px;
@@ -484,18 +473,20 @@ html[data-style='glass'] .sw-btn {
     transform var(--sw-dur-fast) var(--sw-ease);
 }
 
-html[data-style='glass'] .note-act button:hover,
 html[data-style='glass'] .sw-btn:hover {
-  border-color: rgba(184, 184, 184, 0.55);
-  background: linear-gradient(180deg, rgba(184, 184, 184, 0.2), rgba(184, 184, 184, 0.06));
+  border-color: rgba(var(--sw-rim-rgb, 184, 184, 184), 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--sw-rim-rgb, 184, 184, 184), 0.2),
+    rgba(var(--sw-rim-rgb, 184, 184, 184), 0.06)
+  );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 0 18px rgba(184, 184, 184, 0.26),
+    0 0 18px rgba(var(--sw-rim-rgb, 184, 184, 184), 0.26),
     0 2px 10px rgba(8, 8, 8, 0.3);
 }
 
 /* 按下：下沉 1px + 内凹阴影。不做放大 —— 密集工具条里放大反而打架。 */
-html[data-style='glass'] .note-act button:active,
 html[data-style='glass'] .sw-btn:active {
   transform: translateY(1px) scale(0.988);
   box-shadow:
@@ -503,7 +494,6 @@ html[data-style='glass'] .sw-btn:active {
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 
-html[data-style='glass'] .note-act button:focus-visible,
 html[data-style='glass'] .sw-btn:focus-visible {
   outline: none;
   box-shadow:
@@ -553,19 +543,25 @@ html[data-style='glass'] .sw-btn--ghost:hover {
    一凹一凸，界面才有纵深。聚焦环用 box-shadow，不用 outline。 */
 html[data-style='glass'] input,
 html[data-style='glass'] textarea,
+html[data-style='glass'] select,
 html[data-style='glass'] .sw-input {
-  border: 1px solid rgba(228, 228, 228, 0.18);
+  border: 1px solid rgba(228, 228, 228, 0.16);
   border-radius: var(--sw-radius);
-  background: rgba(12, 12, 12, 0.42);
+  background: var(--sw-surface-recess, rgba(12, 12, 12, 0.42));
   color: var(--sw-fg);
   font: inherit;
   box-shadow:
-    inset 0 1px 3px rgba(8, 8, 8, 0.42),
+    inset 0 1px 3px rgba(8, 8, 8, 0.45),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   transition:
     border-color var(--sw-dur-fast) var(--sw-ease),
     box-shadow var(--sw-dur-fast) var(--sw-ease),
     background var(--sw-dur-fast) var(--sw-ease);
+}
+
+html[data-style='glass'] select option {
+  background: var(--sw-bg-alt, #242424);
+  color: var(--sw-fg, #F2F2F2);
 }
 
 html[data-style='glass'] textarea {
@@ -576,18 +572,108 @@ html[data-style='glass'] textarea {
 
 html[data-style='glass'] input::placeholder,
 html[data-style='glass'] textarea::placeholder {
-  color: rgba(194, 194, 194, 0.55);
+  color: rgba(194, 194, 194, 0.52);
 }
 
 html[data-style='glass'] input:focus,
 html[data-style='glass'] textarea:focus,
+html[data-style='glass'] select:focus,
 html[data-style='glass'] .sw-input:focus {
   outline: none;
-  border-color: rgba(184, 184, 184, 0.6);
-  background: rgba(12, 12, 12, 0.55);
+  border-color: rgba(215, 215, 215, 0.55);
+  background: rgba(10, 10, 10, 0.52);
   box-shadow:
     0 0 0 3px var(--sw-ring),
     inset 0 1px 3px rgba(8, 8, 8, 0.42);
+}
+
+/* ── 5b. 分段切换器与分类胶囊（统一跨窗工艺语言）──────────────────────── */
+html[data-style='glass'] .sw-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: var(--sw-surface-recess, rgba(10, 10, 10, 0.36));
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-style='glass'] .sw-seg__btn {
+  position: relative;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sw-dim);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--sw-dur-fast) var(--sw-ease),
+    background var(--sw-dur-fast) var(--sw-ease),
+    border-color var(--sw-dur-fast) var(--sw-ease),
+    box-shadow var(--sw-dur-fast) var(--sw-ease);
+}
+
+html[data-style='glass'] .sw-seg__btn:hover:not(.on) {
+  color: var(--sw-fg);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-style='glass'] .sw-seg__btn.on {
+  color: #ffffff;
+  font-weight: 600;
+  border-color: rgba(var(--sw-rim-rgb, 255, 255, 255), 0.22);
+  background: linear-gradient(
+    180deg,
+    rgba(var(--sw-rim-rgb, 255, 255, 255), 0.18),
+    rgba(var(--sw-rim-rgb, 255, 255, 255), 0.07)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.32);
+}
+
+html[data-style='glass'] .sw-pill {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--sw-radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--sw-dim);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color var(--sw-dur-fast) var(--sw-ease),
+    background var(--sw-dur-fast) var(--sw-ease),
+    border-color var(--sw-dur-fast) var(--sw-ease);
+}
+
+html[data-style='glass'] .sw-pill:hover:not(.on) {
+  color: var(--sw-fg);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+html[data-style='glass'] .sw-pill.on {
+  color: var(--sw-ink-dark, #141414);
+  font-weight: 600;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, #E2E2E2, #C9C9C9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
 /* ── 6. 标题层级 ────────────────────────────────────────────────────────
@@ -698,34 +784,26 @@ html[data-style='glass'] .main.note {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
     inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    inset 0 0 0 1px rgba(233, 233, 233, 0.1),
+    inset 0 0 0 1px rgba(var(--sw-rim-rgb, 233, 233, 233), 0.12),
     0 1px 2px rgba(20, 20, 20, 0.16),
     0 10px 22px rgba(20, 20, 20, 0.18),
-    0 0 34px -6px rgba(233, 233, 233, calc(var(--sw-edge-a, 0.4) * 0.9));
+    0 0 36px -6px rgba(var(--sw-rim-rgb, 233, 233, 233), calc(var(--sw-edge-a, 0.4) * 0.9));
 }
 
 /* ── 8. 工具条 / 页脚 ───────────────────────────────────────────────────
-   这两块是「窗框」的一部分：玻璃 + 顶/底 1px 光带。
-   面积都很小（各占视口 < 8%），backdrop-filter 的成本可以接受。 */
+   这两块是笔记板的上下收边：极淡发丝线 + 低打扰信息密度，把注意力让给正文。 */
 html[data-style='glass'] .note-head {
   position: relative;
-  border-bottom: 1px solid var(--sw-border);
-  background: rgba(228, 228, 228, 0.045);
-  backdrop-filter: blur(10px) saturate(115%);
-  -webkit-backdrop-filter: blur(10px) saturate(115%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-html[data-style='glass'] .note-head h1 {
-  font-size: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 html[data-style='glass'] .note-foot {
   position: relative;
-  border-top: 1px solid var(--sw-border);
-  background: rgba(228, 228, 228, 0.05);
-  backdrop-filter: blur(10px) saturate(115%);
-  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.2));
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.18);
   color: var(--sw-dim);
 }
 
@@ -935,39 +1013,9 @@ html[data-style='glass'] ::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-/* ── 11. 通用控件（面向前端化预埋；笔记窗现在只用到一部分）─────────────
-   这一组是「设计系统的词汇表」：将来面板 / 提示词库前端化直接复用，
-   不必再写一套。命名沿用 .sw- 前缀，与现有 --sw-* 变量同族。 */
+/* ── 11. 通用控件（列表与 Tooltip）────────────────────────────────────── */
 
-/* 分隔线：两端消隐 */
-html[data-style='glass'] .sw-hr {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(233, 233, 233, 0.26) 18%,
-    rgba(233, 233, 233, 0.26) 82%,
-    transparent
-  );
-}
-
-/* 徽章 / 热键标 */
-html[data-style='glass'] .sw-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
-  border: 1px solid rgba(184, 184, 184, 0.3);
-  border-radius: var(--sw-radius-pill);
-  background: rgba(184, 184, 184, 0.14);
-  color: #EAEAEA;
-  font-size: 11px;
-  line-height: 1.8;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 列表：行 hover 光带 + 选中左侧青条 */
+/* 列表：行 hover 光带 + 选中左侧亮条 */
 html[data-style='glass'] .sw-list {
   display: flex;
   flex-direction: column;
@@ -994,7 +1042,7 @@ html[data-style='glass'] .sw-list__item::after {
   background: linear-gradient(
     100deg,
     transparent 18%,
-    rgba(233, 233, 233, 0.14) 50%,
+    rgba(var(--sw-rim-rgb, 233, 233, 233), 0.16) 50%,
     transparent 82%
   );
   transform: translateX(-115%);
@@ -1006,96 +1054,13 @@ html[data-style='glass'] .sw-list__item:hover::after {
 }
 
 html[data-style='glass'] .sw-list__item.is-active {
-  background: linear-gradient(90deg, rgba(184, 184, 184, 0.18), rgba(184, 184, 184, 0.03));
+  background: linear-gradient(
+    90deg,
+    rgba(var(--sw-rim-rgb, 184, 184, 184), 0.18),
+    rgba(var(--sw-rim-rgb, 184, 184, 184), 0.03)
+  );
   box-shadow: inset 2px 0 0 var(--sw-accent);
   color: #ffffff;
-}
-
-/* 空状态：六边形冰晶线稿 + 一句引导 */
-html[data-style='glass'] .sw-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 40px 20px;
-  color: rgba(194, 194, 194, 0.6);
-  font-size: 13px;
-  text-align: center;
-}
-
-html[data-style='glass'] .sw-empty::before {
-  content: "";
-  width: 42px;
-  height: 48px;
-  opacity: 0.5;
-  background: no-repeat center / contain
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 48' fill='none' stroke='%2367E8F9' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M21 2 40 13v22L21 46 2 35V13z'/%3E%3Cpath d='M21 2v44M2 13l38 22M40 13L2 35' stroke-opacity='.35'/%3E%3C/svg%3E");
-}
-
-/* 加载：conic 扇形 + 径向 mask 挖成环。比 border 旋转更像冰晶。 */
-html[data-style='glass'] .sw-spin {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 250deg,
-    rgba(184, 184, 184, 0.15) 280deg,
-    var(--sw-accent) 350deg,
-    transparent 360deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
-  animation: sw-spin 900ms linear infinite;
-}
-
-@keyframes sw-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Toast：底部滑入 + 左侧 3px 青条 */
-html[data-style='glass'] .sw-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: min(520px, calc(100vw - 48px));
-  padding: 9px 16px 9px 14px;
-  border: 1px solid rgba(233, 233, 233, 0.26);
-  border-radius: var(--sw-radius-lg);
-  background: rgba(22, 22, 22, 0.86);
-  color: var(--sw-fg);
-  font-size: 13px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 18px 48px rgba(8, 8, 8, 0.46);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  transform: translate(-50%, 120%);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 320ms var(--sw-ease-out),
-    opacity 220ms var(--sw-ease);
-}
-
-html[data-style='glass'] .sw-toast::before {
-  content: "";
-  width: 3px;
-  align-self: stretch;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--sw-accent), rgba(175, 175, 175, 0.35));
-}
-
-html[data-style='glass'] .sw-toast.is-show {
-  transform: translate(-50%, 0);
-  opacity: 1;
 }
 
 /* Tooltip：不需要 JS，靠 data-tip 属性 */
@@ -1142,13 +1107,8 @@ html[data-style='glass'] [data-tip]:hover::after {
     transform: none;
   }
 
-  html[data-style='glass'] .note-act button:active,
   html[data-style='glass'] .sw-btn:active {
     transform: none;
-  }
-
-  html[data-style='glass'] .sw-spin {
-    animation-duration: 2.4s;
   }
 }
 
@@ -1198,8 +1158,8 @@ html[data-style='glass'] .main.note::after {
   pointer-events: none;
   background: linear-gradient(90deg,
     transparent 0%,
-    rgba(247, 247, 247, 0.5) 14%,
-    rgba(247, 247, 247, 0.24) 52%,
+    rgba(var(--sw-rim-rgb, 247, 247, 247), 0.55) 14%,
+    rgba(var(--sw-rim-rgb, 247, 247, 247), 0.26) 52%,
     transparent 88%);
 }
 
@@ -1229,10 +1189,10 @@ html[data-style='glass'] .pv {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    inset 0 0 0 1px rgba(233, 233, 233, 0.1),
+    inset 0 0 0 1px rgba(var(--sw-rim-rgb, 233, 233, 233), 0.12),
     0 1px 2px rgba(20, 20, 20, 0.16),
     0 10px 26px rgba(20, 20, 20, 0.2),
-    0 0 34px -6px rgba(233, 233, 233, calc(var(--sw-edge-a, 0.4) * 0.8));
+    0 0 36px -6px rgba(var(--sw-rim-rgb, 233, 233, 233), calc(var(--sw-edge-a, 0.4) * 0.85));
   backdrop-filter: blur(var(--sw-blur, 18px)) saturate(var(--sw-sat, 120%))
     brightness(var(--sw-bright, 1.05));
   -webkit-backdrop-filter: blur(var(--sw-blur, 18px)) saturate(var(--sw-sat, 120%))
@@ -1252,8 +1212,8 @@ html[data-style='glass'] .pv::after {
   pointer-events: none;
   background: linear-gradient(90deg,
     transparent 0%,
-    rgba(247, 247, 247, 0.46) 14%,
-    rgba(247, 247, 247, 0.22) 52%,
+    rgba(var(--sw-rim-rgb, 247, 247, 247), 0.5) 14%,
+    rgba(var(--sw-rim-rgb, 247, 247, 247), 0.24) 52%,
     transparent 88%);
 }
 

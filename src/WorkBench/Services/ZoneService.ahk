@@ -165,7 +165,8 @@ class ZoneService {
 
     static _Schedule(hwnd, zone, fill, round, rounds, interval) {
         if (round > rounds) {
-            this._watch.Delete(hwnd)
+            if this._watch.Has(hwnd)
+                this._watch.Delete(hwnd)
             return
         }
         fn := () => this._WatchTick(hwnd, zone, fill, round, rounds, interval)
@@ -177,7 +178,8 @@ class ZoneService {
         if !DllCall("user32\IsWindow", "ptr", hwnd, "int")
             || !DllCall("IsWindowVisible", "ptr", hwnd, "int")
             || DllCall("IsIconic", "ptr", hwnd, "int") {
-            this._watch.Delete(hwnd)
+            if this._watch.Has(hwnd)
+                this._watch.Delete(hwnd)
             return
         }
         this.Place(hwnd, zone, {fill: fill, allowHidden: false})
@@ -189,10 +191,12 @@ class ZoneService {
     ; 返回 {ok, applied, skipped, failed}；ok = 没有失败项。
     static ApplyLayout() {
         applied := 0, skipped := 0, failed := 0
+        dead := []
         for hwnd, info in this._registered {
             ; 用 IsWindow 而不是 WinExist：WinExist 默认忽略隐藏窗口，
             ; 而笔记收起后 hwnd 仍在、Alt+Shift+V 应该还能把它摆回记录区。
             if !DllCall("user32\IsWindow", "ptr", hwnd, "int") {
+                dead.Push(hwnd)
                 skipped += 1
                 continue
             }
@@ -204,6 +208,8 @@ class ZoneService {
             else
                 failed += 1
         }
+        for hwnd in dead
+            this.Unregister(hwnd)
         return {ok: failed = 0, applied: applied, skipped: skipped, failed: failed}
     }
 

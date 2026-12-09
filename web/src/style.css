@@ -12,4 +12,5 @@
 @import "./theme/tokens.css";
 @import "./theme/base.css";
 @import "./theme/glass.css";
+@import "./theme/light.css";
 @import "./theme/motion.css";

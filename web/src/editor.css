@@ -186,8 +186,9 @@
   top: 0.62em;
   width: 4.5px;
   height: 8px;
-  border: solid #fff;
-  border-width: 0 1.6px 1.6px 0;
+  /* 勾选底色为亮灰 --sw-accent（#E4E4E4），勾号必须用深色，否则白底白勾不可辨 */
+  border: solid var(--sw-ink-dark, #141414);
+  border-width: 0 1.8px 1.8px 0;
   transform: rotate(45deg);
 }
 
@@ -220,10 +221,11 @@
 }
 
 /* 表头别用 --sw-bg-alt：主题里 win 与 edBg 常常同色，
-   那样表头和正文糊成一片。用 code-bg（按底色推出来的相邻档）才有层次。 */
+   那样表头和正文糊成一片。用 code-bg（按底色推出来的相邻档）才有层次。
+   ⚠ 字重保持 500（不用 600）：楷体没有 bold，600 会合成加粗发虚。 */
 .sw-editor .ProseMirror th {
   background: var(--sw-code-bg);
-  font-weight: 600;
+  font-weight: 500;
   text-align: left;
 }
 

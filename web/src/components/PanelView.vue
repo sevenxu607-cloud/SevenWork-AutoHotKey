@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   isHosted,
   ahkCall,
@@ -36,10 +36,48 @@ const status = ref('')
 const statusKind = ref<'dim' | 'ok' | 'err' | 'warn'>('dim')
 const saveText = ref('保存设置')
 const busy = ref(false)
+/** 「全部热键」页的纯前端即时筛选关键词 */
+const hkQuery = ref('')
 
 const rows = computed<PanelRow[]>(() => data.value?.rows ?? [])
 const cur = computed<PanelRow | null>(
   () => rows.value.find((r) => r.id === currentId.value) ?? rows.value[0] ?? null,
+)
+
+/** 某一行（模块）是否有改了但尚未保存的字段 */
+function isRowDirty(row: PanelRow | null): boolean {
+  if (!row?.spec?.hasApply) return false
+  const v = valsByRow.value[row.id]
+  if (!v) return false
+  return (row.spec.fields ?? []).some((f) => (v[f.key] ?? '') !== (f.value ?? ''))
+}
+
+const curDirty = computed(() => isRowDirty(cur.value))
+
+/** 「全部热键」页按分组过滤后的结果 */
+const filteredGroups = computed(() => {
+  const groups = cur.value?.groups ?? []
+  const q = hkQuery.value.trim().toLowerCase()
+  if (!q) return groups
+  const out: typeof groups = []
+  for (const g of groups) {
+    if (g.name.toLowerCase().includes(q)) {
+      out.push(g)
+      continue
+    }
+    const items = g.items.filter(
+      (hk) =>
+        hk.key.toLowerCase().includes(q) ||
+        hk.label.toLowerCase().includes(q) ||
+        (hk.note ?? '').toLowerCase().includes(q),
+    )
+    if (items.length) out.push({ name: g.name, items })
+  }
+  return out
+})
+
+const filteredCount = computed(() =>
+  filteredGroups.value.reduce((sum, g) => sum + g.items.length, 0),
 )
 
 /* ── 浏览器预览的示例数据 ─────────────────────────────────────────────
@@ -230,7 +268,7 @@ function closePanel() {
    ⚠ 焦点在输入框里时不抢键：那里上下键该走光标 / 补全。 */
 function onKeydown(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
-  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return
   const i = rows.value.findIndex((r) => r.id === currentId.value)
   if (i < 0) return
   if (e.key === 'ArrowDown' && i + 1 < rows.value.length) {
@@ -250,17 +288,28 @@ function onKeydown(e: KeyboardEvent) {
 function hasPending(): boolean {
   // ⚠ 查**所有页**，不只当前页：改了 A 页、切到 B 页再按退出，
   //   只看当前页就会判「干净」—— 用户的改动被静默丢掉。
-  for (const row of rows.value) {
-    if (!row.spec?.hasApply) continue
-    const v = valsByRow.value[row.id]
-    if (!v) continue
-    if ((row.spec.fields ?? []).some((f) => (v[f.key] ?? '') !== (f.value ?? ''))) return true
+  return rows.value.some((row) => isRowDirty(row))
+}
+
+function onThemeEvent(e: Event) {
+  const t = (e as CustomEvent).detail as Theme | null
+  const name = String(t?.name ?? '')
+  if (!name || !data.value) return
+  const themeRow = data.value.rows.find((r) => r.id === 'Theme')
+  const field = themeRow?.spec?.fields?.find((f) => f.key === 'Theme')
+  if (!themeRow || !field) return
+  const wasDirty = isRowDirty(themeRow)
+  field.value = name
+  if (!wasDirty) {
+    if (!valsByRow.value[themeRow.id]) valsByRow.value[themeRow.id] = {}
+    valsByRow.value[themeRow.id].Theme = name
+    if (cur.value?.id === themeRow.id) vals.value.Theme = name
   }
-  return false
 }
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('sw-theme', onThemeEvent)
 
   // AHK 侧面板已经开着时再按 Alt+S（或某个模块请求「打开我这一页」）：
   // ShowHelp 会 Eval('__swpanel.goto(id)')。挂在这里而不是模板里 ——
@@ -279,6 +328,11 @@ onMounted(async () => {
   }
 
   await load(true)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('sw-theme', onThemeEvent)
 })
 </script>
 
@@ -303,6 +357,7 @@ onMounted(async () => {
           <span class="pitem-name">
             <span v-if="row.kind === 'view'" class="pmark">≡</span>{{ row.name }}
           </span>
+          <span v-if="isRowDirty(row)" class="pitem-dirty" title="有未保存的设置" />
           <span class="pitem-count">{{ row.count }}</span>
         </button>
       </nav>
@@ -315,8 +370,34 @@ onMounted(async () => {
     <!-- ═══ 右：内容 ═══ -->
     <section class="pmain sw-plate">
       <header class="phead">
-        <h1>{{ cur?.name ?? '工作台' }}</h1>
-        <p class="sub">{{ cur?.desc }}</p>
+        <div class="phead-top">
+          <div class="phead-title">
+            <h1>{{ cur?.name ?? '工作台' }}</h1>
+            <p class="sub">{{ cur?.desc }}</p>
+          </div>
+          <!-- 全部热键页：顶部轻量前端筛选，不占正文高度 -->
+          <div v-if="cur?.kind === 'view'" class="psearch-box">
+            <input
+              v-model="hkQuery"
+              class="sw-input psearch"
+              type="text"
+              placeholder="筛热键或功能…"
+              spellcheck="false"
+            />
+            <span v-if="hkQuery.trim()" class="psearch-stat">
+              {{ filteredCount }}/{{ cur.count }}
+            </span>
+            <button
+              v-if="hkQuery"
+              class="psearch-clear"
+              type="button"
+              title="清空筛选"
+              @click="hkQuery = ''"
+            >
+              ×
+            </button>
+          </div>
+        </div>
       </header>
 
       <div class="pbody">
@@ -326,7 +407,8 @@ onMounted(async () => {
         <div :key="cur?.id" class="pbody-in">
         <!-- 视图页按分组；模块页平铺（模块通常只占 1~2 组，再分组只会把两行字拆成三块） -->
         <template v-if="cur?.kind === 'view'">
-          <section v-for="g in cur.groups ?? []" :key="g.name" class="pgroup">
+          <p v-if="!filteredGroups.length" class="pempty">没有匹配「{{ hkQuery.trim() }}」的热键</p>
+          <section v-for="g in filteredGroups" :key="g.name" class="pgroup">
             <div class="pglabel">{{ g.name }}</div>
             <div v-for="(hk, i) in g.items" :key="g.name + '-' + i" class="prow">
               <code class="pkey">{{ hk.key }}</code>
@@ -338,7 +420,7 @@ onMounted(async () => {
 
         <template v-else>
           <p v-if="cur?.failed" class="pwarn">
-            该模块启动失败，热键一条都没注册。详情见 .logs\_error.log，修复后重启程序即可
+            该模块启动失败，热键一条都没注册。详情见 %AppData%\SevenWork\_error.log，修复后重启程序即可
             —— 其它模块不受影响。
           </p>
           <p v-else-if="!(cur?.hotkeys ?? []).length" class="pempty">（该模块没有热键）</p>
@@ -404,11 +486,14 @@ onMounted(async () => {
 
       <!-- 底栏：状态 + 笔记目录 + 操作。没有它，按钮就「浮在空气里」 -->
       <footer class="pfoot2">
-        <span class="pstatus" :class="statusKind">{{ status }}</span>
+        <span class="pstatus" :class="status ? statusKind : curDirty ? 'ok' : 'dim'">
+          {{ status || (curDirty ? '● 当前页有未保存的修改' : '') }}
+        </span>
         <span class="pvault" :title="data?.vault">{{ data?.vault }}</span>
         <button
           v-if="cur?.spec?.hasApply"
           class="sw-btn sw-btn--primary"
+          :class="{ 'is-dirty': curDirty }"
           :disabled="busy"
           @click="save"
         >
@@ -633,6 +718,15 @@ onMounted(async () => {
   font-variant-numeric: tabular-nums;
 }
 
+.pitem-dirty {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
 .pmark {
   margin-right: 6px;
   opacity: 0.8;
@@ -653,6 +747,62 @@ onMounted(async () => {
   position: relative;
   flex: none;
   padding: 18px 22px 14px;
+}
+
+.phead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.phead-title {
+  min-width: 0;
+}
+
+.psearch-box {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 224px;
+}
+
+.psearch {
+  width: 100%;
+  height: 32px;
+  padding: 0 64px 0 11px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.psearch-stat {
+  position: absolute;
+  right: 26px;
+  font-size: 11px;
+  color: var(--sw-dim);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.psearch-clear {
+  position: absolute;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sw-dim);
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.psearch-clear:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 /* 页眉的分隔线：**渐隐**，不是整条实线。
@@ -803,9 +953,12 @@ onMounted(async () => {
 
 /* ═══ 设置区 ═══════════════════════════════════════════════════════ */
 .pspec {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--sw-border);
+  margin-top: 18px;
+  padding: 16px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .psptitle {
@@ -815,17 +968,21 @@ onMounted(async () => {
 }
 
 .psphint {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   color: var(--sw-dim);
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .pfield {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.pfield:last-child {
+  margin-bottom: 2px;
 }
 
 .pf-label {
@@ -839,18 +996,26 @@ onMounted(async () => {
 .pf-input {
   flex: 1;
   min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  box-sizing: border-box;
   font-family: ui-monospace, Consolas, 'Courier New', monospace;
   font-size: 12px;
 }
 
 .pf-browse {
   flex: none;
+  height: 32px;
+  padding: 0 12px;
 }
 
 /* 下拉：外形跟输入框一致，但**不用等宽字体** —— .pf-input 那一档是给路径的 */
 .pf-select {
   flex: 1;
   min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  box-sizing: border-box;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;

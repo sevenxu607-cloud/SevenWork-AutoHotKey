@@ -9,7 +9,20 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$exe  = 'D:\02-Apps\AutoHotkey\v2\AutoHotkey64.exe'
+$exe  = $env:SEVENWORK_AHK
+if (-not $exe) {
+    $cmd = Get-Command AutoHotkey64.exe -ErrorAction SilentlyContinue
+    if ($cmd) { $exe = $cmd.Source }
+}
+if (-not $exe) {
+    foreach ($cand in @(
+        'D:\02-Apps\AutoHotkey\v2\AutoHotkey64.exe',
+        'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe'
+    )) {
+        if (Test-Path -LiteralPath $cand) { $exe = $cand; break }
+    }
+}
+if (-not $exe) { $exe = 'D:\02-Apps\AutoHotkey\v2\AutoHotkey64.exe' }
 $test = Join-Path $root 'tests\RunTests.ahk'
 $log  = Join-Path $env:TEMP 'SevenWorkDev\tests.log'
 $err  = Join-Path $env:TEMP 'SevenWorkDev\runner-stderr.txt'
